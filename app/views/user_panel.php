@@ -343,19 +343,6 @@ body {
             <li>Changed email address 📧</li>
         </ul>
     </div>
-
-    <!-- SETTINGS TAB -->
-    <div id="settings" class="tab-content">
-        <h2>⚙️ Settings ⚙️</h2>
-        <div class="change-password">
-            <form action="<?= site_url('user_update/' . ($user['id'] ?? 0)); ?>" method="POST">
-                <input type="password" name="current_password" placeholder="Current Password" required><br>
-                <input type="password" name="new_password" placeholder="New Password" required><br>
-                <input type="password" name="confirm_password" placeholder="Confirm New Password" required><br>
-                <button type="submit" class="save-btn">💾 Save Password</button>
-            </form>
-        </div>
-    </div>
 </div>
 
 <script>
