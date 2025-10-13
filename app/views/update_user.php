@@ -72,7 +72,8 @@ label {
 
 input[type="text"],
 input[type="email"],
-input[type="file"] {
+input[type="file"],
+input[type="password"] {
     width: 100%;
     padding: 12px;
     margin-bottom: 20px;
@@ -82,7 +83,8 @@ input[type="file"] {
     transition: 0.3s;
 }
 input[type="text"]:focus,
-input[type="email"]:focus {
+input[type="email"]:focus,
+input[type="password"]:focus {
     border-color: #ff69b4;
     background-color: #ffe4e1;
     box-shadow: 0 0 8px #ffb6c1;
@@ -164,6 +166,10 @@ input[type="submit"]:hover {
 
     <label for="emails">Email</label>
     <input type="email" name="emails" id="emails" value="<?= htmlspecialchars($student['emails']); ?>" placeholder="Email">
+
+    <!-- 🐾 New Password Field -->
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" placeholder="Enter new password (leave blank to keep current)">
 
     <?php if (!empty($student['profile_pic'])): ?>
         <div style="text-align:center; margin-bottom:15px;">

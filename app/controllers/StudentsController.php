@@ -68,11 +68,13 @@ class StudentsController extends Controller {
 
   // Require login function (put this in a helper or base controller)
 function requireLogin() {
+    if (session_status() === PHP_SESSION_NONE) session_start();
     if (!isset($_SESSION['user_id'])) {
-        redirect('login'); // redirect to login page
+        redirect('/user_login');
         exit;
     }
 }
+
 
 public function create() {
     requireLogin(); // 🔐 check authentication
@@ -290,37 +292,52 @@ public function logout()
 
 
 
-public function register() {
+public function register()
+{
+    $errors = [];
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $username = trim($_POST['username']);
-        $password = trim($_POST['password']);
-        $confirm  = trim($_POST['confirm_password']);
+        $first_name = $this->io->post('first_name');
+        $last_name  = $this->io->post('last_name');
+        $emails     = $this->io->post('emails');
+        $password   = $this->io->post('password'); // plain text password
 
-        // Basic validation
-        if (empty($username) || empty($password)) {
-            $this->call->view('register', ['error' => '❌ All fields are required']);
+        $profile_pic = null;
+        if (!empty($_FILES['profile_pic']['name'])) {
+            $target_dir = "uploads/";
+            if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
+            $file_name = time() . '_' . basename($_FILES["profile_pic"]["name"]);
+            $target_file = $target_dir . $file_name;
+
+            if (move_uploaded_file($_FILES["profile_pic"]["tmp_name"], $target_file)) {
+                $profile_pic = $target_file;
+            } else {
+                $errors[] = "Failed to upload the file.";
+            }
+        }
+
+        if (empty($first_name)) $errors[] = "First name is required.";
+        if (empty($last_name))  $errors[] = "Last name is required.";
+        if (empty($emails))     $errors[] = "Email is required.";
+        if (empty($password))   $errors[] = "Password is required.";
+
+        if (empty($errors)) {
+            $this->StudentsModel->insert([
+                'first_name'  => $first_name,
+                'last_name'   => $last_name,
+                'emails'      => $emails,
+                'password'    => $password, // ✅ not hashed
+                'profile_pic' => $profile_pic
+            ]);
+            
+            redirect('user_login');
             return;
         }
-        if ($password !== $confirm) {
-            $this->call->view('register', ['error' => '❌ Passwords do not match']);
-            return;
-        }
-
-        // Hash the password
-        $hashed = password_hash($password, PASSWORD_DEFAULT);
-
-        // Save into DB
-        $this->StudentsModel->insert1([
-            'username' => $username,
-            'password' => $hashed
-        ]);
-
-        // Redirect to login
-        redirect('login');
     }
 
-    $this->call->view('register');
+    $this->call->view('register', ['errors' => $errors]);
 }
+
 
 public function user_panel()
 {
@@ -375,34 +392,36 @@ public function admin_login()
 
 public function user_login()
 {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $email = trim($_POST['email']);
+        $password = trim($_POST['password']);
 
-        $student_id = trim($_POST['student_id'] ?? '');
-        $email      = trim($_POST['email'] ?? '');
+        $studentsModel = new StudentsModel();
 
-        if (empty($student_id) || empty($email)) {
-            $this->call->view('login', ['user_error' => '❌ Student ID and Email are required.']);
-            return;
-        }
+        // 🔍 Check user by email and plain password
+        $sql = "SELECT * FROM students WHERE emails = ? AND password = ?";
+        $stmt = $studentsModel->db->raw($sql, [$email, $password]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $this->call->model('StudentsModel');
-        $student = $this->StudentsModel->get_student_by_credentials($student_id, $email);
-
-        if ($student) {
-            $_SESSION['user_id'] = $student['id'];
-            $_SESSION['username'] = $student['first_name'];
+        if ($user) {
+            // ✅ Set session variables
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['email']   = $user['emails'];
             $_SESSION['user_logged_in'] = true;
 
-            redirect('user_panel'); // ✅ correct redirect
-            return;
+            // ✅ Redirect to student panel
+            redirect('/user_panel');
         } else {
-            $this->call->view('login', ['user_error' => '❌ Invalid Student ID or Email.']);
-            return;
+            // ❌ Wrong credentials
+            $this->call->view('login', [
+                'user_error' => '❌ Invalid email or password'
+            ]);
         }
+    } else {
+        $this->call->view('login');
     }
-
-    $this->call->view('login');
 }
-
 
 }

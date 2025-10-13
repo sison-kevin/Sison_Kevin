@@ -12,7 +12,7 @@ $user = $user ?? null;
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🐾 My Cute Panel 🐾</title>
+<title>🐾 user Panel 🐾</title>
 <style>
 /* GENERAL STYLES */
 body {
@@ -283,9 +283,10 @@ body {
 <!-- Floating cats & hearts -->
 
 <div class="header-bar">
-    <div class="welcome">🐾 Hello, <?= htmlspecialchars($_SESSION['username']); ?>!</div>
+    <div class="welcome">🐾 Hello, <?= htmlspecialchars($user['first_name'] ?? 'User'); ?>!</div>
     <div><a href="<?= site_url('logout'); ?>">🚪 Logout</a></div>
 </div>
+
 
 <div class="panel-container">
 

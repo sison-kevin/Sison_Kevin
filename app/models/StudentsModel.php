@@ -125,4 +125,16 @@ public function findByUsername($username) {
     return $row ?: null; // Return null if no match
 }
 
+public function get_student_by_email($email)
+{
+    $sql = "SELECT * FROM students WHERE emails = ?";
+    $stmt = $this->db->raw($sql, [$email]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $row ?: null; // return single record or null if not found
+}
+
+
+
+
 }

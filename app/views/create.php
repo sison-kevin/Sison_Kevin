@@ -177,6 +177,12 @@
   <label for="emails">Email</label>
   <input type="email" id="emails" name="emails" placeholder="you@example.com">
 
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+</div>
+
+
   <label for="profile_pic">Upload File</label>
   <input type="file" id="profile_pic" name="profile_pic">
 

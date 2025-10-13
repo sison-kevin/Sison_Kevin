@@ -144,17 +144,20 @@
     </form>
 
     <!-- Student Login -->
-    <form id="studentForm" class="hidden" action="<?= site_url('/user_login') ?>" method="POST">
-      <h2>🎓 Student Login 🐾</h2>
-      <?php if (!empty($user_error)) : ?>
-        <p class="error"><?= $user_error ?></p>
-      <?php endif; ?>
-      <input type="text" name="student_id" placeholder="🆔 Student ID" required>
-      <input type="email" name="email" placeholder="📧 Email" required>
-      <button type="submit">🐱 Login as Student 🐾</button>
-      <div class="toggle-link" onclick="toggleForm('admin')">🧑‍💼 Switch to Admin Login 🧑‍💼</div>
-    </form>
-  </div>
+<form id="studentForm" class="hidden" action="<?= site_url('/user_login') ?>" method="POST">
+  <h2>🎓 Student Login 🐾</h2>
+  <?php if (!empty($user_error)) : ?>
+    <p class="error"><?= $user_error ?></p>
+  <?php endif; ?>
+  <input type="email" name="email" placeholder="📧 Email" required>
+  <input type="password" name="password" placeholder="🔒 Password" required>
+  <button type="submit">🐱 Login as Student 🐾</button>
+  <p class="toggle-link">Don't have an account? 
+     <a href="register" style="color:#ff69b4; text-decoration:underline;">Register here 🩷</a>
+  </p>
+  <div class="toggle-link" onclick="toggleForm('admin')">🧑‍💼 Switch to Admin Login 🧑‍💼</div>
+</form>
+
 
   <script>
     const adminForm = document.getElementById('adminForm');

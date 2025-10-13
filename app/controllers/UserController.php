@@ -40,7 +40,7 @@ class UserController extends Controller {
     }
 
     // Handle update form submission
-   public function update($id)
+  public function update($id)
 {
     // Require login
     if (!isset($_SESSION['user_logged_in'])) {
@@ -62,21 +62,28 @@ class UserController extends Controller {
         $first_name = trim($_POST['first_name'] ?? '');
         $last_name  = trim($_POST['last_name'] ?? '');
         $emails     = trim($_POST['emails'] ?? '');
+        $password   = trim($_POST['password'] ?? ''); // added this line ✅
 
         if ($first_name === '') $errors[] = "First name is required.";
-        if ($last_name === '') $errors[] = "Last name is required.";
+        if ($last_name === '')  $errors[] = "Last name is required.";
         if ($emails === '' || !filter_var($emails, FILTER_VALIDATE_EMAIL)) {
             $errors[] = "A valid email is required.";
         }
 
+        // Keep existing data unless changed
         $data = [
-            'first_name' => $first_name,
-            'last_name'  => $last_name,
-            'emails'     => $emails,
+            'first_name'  => $first_name,
+            'last_name'   => $last_name,
+            'emails'      => $emails,
             'profile_pic' => $student['profile_pic']
         ];
 
-        // Handle profile picture upload (same logic as before)
+        // ✅ Only update password if entered
+        if (!empty($password)) {
+            $data['password'] = $password; // not hashed, as requested
+        }
+
+        // ✅ Handle profile picture upload
         if (!empty($_FILES['profile_pic']['name'])) {
             $upload_dir = __DIR__ . '/../../upload/students/';
             if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
@@ -94,20 +101,23 @@ class UserController extends Controller {
             }
         }
 
+        // If there are validation errors, reload the form
         if (!empty($errors)) {
             $this->call->view('update_user', ['student' => $student, 'errors' => $errors]);
             return;
         }
 
+        // ✅ Update student record
         $studentsModel->update($id, $data);
 
-        // ✅ Update session student info
+        // ✅ Update session info with new data
         $_SESSION['student'] = $studentsModel->find($id);
 
+        // ✅ Redirect back to user panel
         redirect('user_panel');
     }
 
-    // Pass $student to view
+    // Load the edit form
     $this->call->view('update_user', ['student' => $student]);
 }
 
