@@ -312,7 +312,6 @@ body {
     <div class="tabs">
         <button class="tab-btn active" onclick="showTab('profile')">Profile</button>
         <button class="tab-btn" onclick="showTab('activity')">Activity</button>
-        <button class="tab-btn" onclick="showTab('settings')">Settings</button>
     </div>
 
     <!-- PROFILE TAB -->
